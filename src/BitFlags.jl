@@ -6,11 +6,36 @@ module BitFlags
 
 import Core.Intrinsics.bitcast
 import Base.Meta.isexpr
+import Base.instances
 
 export BitFlag, @bitflag, @bitflagx
 
-function namemap end
+@static if VERSION >= v"1.11.0-DEV.469"
+    @eval $(Expr(:public, :basetype, :haszero, :instances, :namemap))
+end
+
+
+"""
+    basetype(::Type{T}) where {U<:Unsigned, T<:BitFlag{U}}
+
+The raw unsigned integer type `U` used to represent the bit flag type `T`.
+"""
+function basetype end
+
+"""
+    haszero(::Type{T}) where {T<:BitFlag)
+
+Whether the bit flag type `T` has an explicit zero entry or not.
+"""
 function haszero end
+
+"""
+    namemap(::Type{T}) where {T<::BitFlag}
+
+Returns a `NamedTuple` of the bit flag type `T`'s names and values.
+"""
+function namemap end
+
 
 abstract type BitFlag{T<:Integer} end
 
