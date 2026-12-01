@@ -70,6 +70,16 @@ end
     @test Int(flag4c) == 2
     @test Flag4(0) == flag4a
 
+    # Names that are not identifiers (`Symbol`, as Julia < 1.3 cannot parse `var"1HZ"`)
+    @eval @bitflag Rates $(Symbol("1HZ")) $(Symbol("10HZ"))=4 $(Symbol("#1"))
+    let hz1 = getfield(@__MODULE__, Symbol("1HZ")), hz10 = getfield(@__MODULE__, Symbol("10HZ"))
+        @test Int(hz1) == 1
+        @test Int(hz10) == 4
+        @test Int(getfield(@__MODULE__, Symbol("#1"))) == 8
+        @test keys(BitFlags.namemap(Rates)) == (Symbol("1HZ"), Symbol("10HZ"), Symbol("#1"))
+        @test string(hz1 | hz10) == "(10HZ | 1HZ)"
+    end
+
     # Comparison
     @test flag1a == flag1a
     @test flag1a ≤ flag1a
@@ -240,7 +250,7 @@ end
                                * "values must be unsigned integers"
                               ) @macrocall(@bitflag Foo _zero=0.5)
 
-    # Names must be valid identifiers
+    # Names must be symbols
     @test_throws ArgumentError("""invalid argument for BitFlag Foo: if x
                                       1
                                   else
@@ -249,9 +259,6 @@ end
                               ) @macrocall(@bitflag Foo x ? 1 : 2)
     @test_throws ArgumentError("invalid argument for BitFlag Foo: 1 = 2"
                               ) @macrocall(@bitflag Foo 1=2)
-    @test_throws ArgumentError("invalid argument for BitFlag Foo: #1; "
-                               * "not a valid identifier"
-                              ) @eval @macrocall(@bitflag Foo $(Symbol("#1")))
 
     # Disallow value overflow
     @test_throws ArgumentError("overflow in value \"y\" of BitFlag Foo"
@@ -386,6 +393,10 @@ end
     @bitflagx T=_T SFlag6::UInt8 flag1
     @test SFlag6._T <: BitFlags.BitFlag
     @test typeof(Integer(SFlag6.flag1)) === UInt8
+
+    # Names that are not identifiers
+    @eval @bitflagx SRates $(Symbol("1HZ")) $(Symbol("10HZ"))
+    @test Int(getproperty(SRates, Symbol("10HZ"))) == 2
 
     # Documentation
     """My Docstring""" @bitflagx SDocFlag1 docflag
