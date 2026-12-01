@@ -203,6 +203,9 @@ Values can also be specified inside a `begin` block, e.g.
 end
 ```
 
+Member names need not be valid identifiers: `@bitflag Rates var"1HZ" var"10HZ"` defines the
+members `var"1HZ"` and `var"10HZ"`.
+
 `BaseType`, which defaults to [`UInt32`](@ref), must be a primitive subtype of `Unsigned`.
 Member values can be converted between the bit flag type and `BaseType`. `read` and `write`
 perform these conversions automatically. In case the bitflag is created with a non-default
@@ -326,9 +329,6 @@ function _bitflag_impl(__module__::Module, __source__, scope::Union{Symbol, Noth
             end
         else
             _throw_named_error(typename, s)
-        end
-        if !Base.isidentifier(sym)
-            _throw_named_error(typename, s, "not a valid identifier")
         end
         if (iszero(i) && maskzero) || (i & maskother) != 0
             _throw_named_error(typename, s, "value is not unique")
